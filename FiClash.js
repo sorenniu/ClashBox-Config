@@ -1,22 +1,53 @@
 
-/* FIClash-ohos | Personal Routing V1.0 | IGG / SNTP
- * Target: libo0118/FlClash-ohos v0.9.2 (HarmonyOS, JS script override)
- * Use one current airport subscription at a time; do NOT combine IGG and SNTP.
+/* FIClash-ohos | Personal Routing V1.1 | IGG / SNTP
+ * Target: libo0118/FlClash-ohos v0.9.2+
+ * Use one current airport subscription at a time.
+ * Do NOT combine IGG and SNTP.
+ *
+ * V1.1:
+ * - Huangguo streaming domain routing
+ * - Qingqi Store IP routing
+ * - Qure Color policy group icons
+ *
  * Only changes: proxy-groups, rules, rule-providers.
- * Does NOT modify: proxies, proxy-providers, dns, hosts, tun, sniffer, EasyTier.
+ * Does NOT modify:
+ * proxies, proxy-providers, dns, hosts,
+ * tun, sniffer, EasyTier.
+ *
  * Do not stack with other routing/group override scripts.
  */
+
 function main(config) {
   if (!config || typeof config !== 'object') return config;
+
   try {
-    var rawGroups = Array.isArray(config['proxy-groups']) ? config['proxy-groups'] : [];
-    var rawRules = Array.isArray(config.rules) ? config.rules : [];
-    var rawProxies = Array.isArray(config.proxies) ? config.proxies : [];
+    var rawGroups = Array.isArray(config['proxy-groups'])
+      ? config['proxy-groups'] : [];
+
+    var rawRules = Array.isArray(config.rules)
+      ? config.rules : [];
+
+    var rawProxies = Array.isArray(config.proxies)
+      ? config.proxies : [];
+
     var proxyProviders = config['proxy-providers'] || {};
     var providerNames = Object.keys(proxyProviders);
-    var regions = ['香港', '日本', '美国', '新加坡', '台湾', '韩国', '其他地区'];
+
+    var regions = [
+      '香港',
+      '日本',
+      '美国',
+      '新加坡',
+      '台湾',
+      '韩国',
+      '其他地区'
+    ];
+
     var pools = {}, nodes = {};
-    regions.forEach(function (r) { pools[r] = []; });
+
+    regions.forEach(function (r) {
+      pools[r] = [];
+    });
 
     function getRegion(name) {
       if (/🇭🇰|香港|港区|Hong[ -]?Kong|\bHK\s*[-_#]?\s*\d*\b/i.test(name)) return '香港';
@@ -25,6 +56,7 @@ function main(config) {
       if (/🇸🇬|新加坡|狮城|獅城|Singapore|\bSG\s*[-_#]?\s*\d*\b/i.test(name)) return '新加坡';
       if (/🇹🇼|台湾|台灣|台北|Taiwan|\bTW\s*[-_#]?\s*\d*\b/i.test(name)) return '台湾';
       if (/🇰🇷|韩国|韓國|首尔|首爾|Korea|Seoul|\bKR\s*[-_#]?\s*\d*\b/i.test(name)) return '韩国';
+
       return '其他地区';
     }
 
@@ -35,32 +67,53 @@ function main(config) {
     var infoNode = /流量|到期|套餐|剩余|重置|过期|订阅|客服|官网|traffic|expire|reset|subscription/i;
 
     rawProxies.forEach(function (p) {
-      if (!p || !p.type || typeof p.name !== 'string' || p.type === 'dns') return;
+      if (
+        !p ||
+        !p.type ||
+        typeof p.name !== 'string' ||
+        p.type === 'dns'
+      ) return;
+
       if (/^(DIRECT|REJECT|REJECT-DROP|PASS|GLOBAL|DNS)$/i.test(p.name)) return;
+
       if (infoNode.test(p.name) || nodes[p.name]) return;
+
       nodes[p.name] = true;
       pools[getRegion(p.name)].push(p.name);
     });
 
-    var providerOnly = Object.keys(nodes).length === 0 && providerNames.length > 0;
+    var providerOnly =
+      Object.keys(nodes).length === 0 &&
+      providerNames.length > 0;
+
     var active = regions.filter(function (r) {
       return pools[r].length > 0 || providerOnly;
     });
 
     if (!active.length) {
       if (typeof console !== 'undefined') {
-        console.warn('[FIClash Personal] No proxy nodes/providers; original config kept');
+        console.warn(
+          '[FIClash Personal] No proxy nodes/providers; original config kept'
+        );
       }
+
       return config;
     }
 
     function unique(xs) {
       var seen = {}, result = [];
+
       (xs || []).forEach(function (x) {
-        if (typeof x !== 'string' || !x || seen['!' + x]) return;
+        if (
+          typeof x !== 'string' ||
+          !x ||
+          seen['!' + x]
+        ) return;
+
         seen['!' + x] = true;
         result.push(x);
       });
+
       return result;
     }
 
@@ -85,7 +138,8 @@ function main(config) {
       '其他地区':'(?i).*'
     };
 
-    var infoExclude = '(?i)(流量|到期|套餐|剩余|重置|过期|订阅|客服|官网|traffic|expire|reset|subscription)';
+    var infoExclude =
+      '(?i)(流量|到期|套餐|剩余|重置|过期|订阅|客服|官网|traffic|expire|reset|subscription)';
 
     var otherExclude = infoExclude.slice(0, -1) +
       '|香港|日本|美国|美國|新加坡|台湾|台灣|韩国|韓國|Hong.?Kong|Japan|United.?States|Singapore|Taiwan|Korea|HK[0-9 _-]|JP[0-9 _-]|US[0-9 _-]|SG[0-9 _-]|TW[0-9 _-]|KR[0-9 _-]|🇭🇰|🇯🇵|🇺🇸|🇸🇬|🇹🇼|🇰🇷)';
@@ -111,6 +165,7 @@ function main(config) {
       if (providerOnly && regionFilter) {
         g.use = providerNames.slice();
         g.filter = providerRegex[regionFilter];
+
         g['exclude-filter'] = regionFilter === '其他地区'
           ? otherExclude
           : infoExclude;
@@ -122,12 +177,19 @@ function main(config) {
 
       generated.push(g);
       generatedName[name] = true;
+
       return g;
     }
 
-    // 地区组：自动优选排第一，之后是具体节点。
-    // 自动测速组自身隐藏，不作为独立首页分组。
-    group('机场总控', 'select', active.concat(['DIRECT']));
+    // ==================================================
+    // 机场总控与地区策略组
+    // ==================================================
+
+    group(
+      '机场总控',
+      'select',
+      active.concat(['DIRECT'])
+    );
 
     active.forEach(function (r) {
       group(
@@ -139,7 +201,10 @@ function main(config) {
       );
     });
 
-    // AI 优先固定一个具体美国节点，避免自动测速频繁切换出口 IP。
+    // ==================================================
+    // AI 服务：优先固定美国节点
+    // ==================================================
+
     var usNonLow = pools['美国'].filter(function (n) {
       return !isLowRate(n);
     });
@@ -161,11 +226,17 @@ function main(config) {
       )
     );
 
-    // 四个 Emby 分组支持香港、美国、日本、新加坡的 0.2 倍节点
+    // ==================================================
+    // Emby 独立策略组
+    // ==================================================
+
     function embyLowMembers() {
-      return ['香港','美国','日本','新加坡'].reduce(function (out, r) {
-        return out.concat(pools[r].filter(isLowRate));
-      }, []);
+      return ['香港','美国','日本','新加坡'].reduce(
+        function (out, r) {
+          return out.concat(pools[r].filter(isLowRate));
+        },
+        []
+      );
     }
 
     function addEmbyGroup(name, members) {
@@ -176,12 +247,17 @@ function main(config) {
       );
 
       if (providerOnly) {
-        var reg = '(香港|港区|HK[0-9 _-]|Hong.?Kong|🇭🇰|美国|美國|US[0-9 _-]|United.?States|🇺🇸|日本|JP[0-9 _-]|Japan|🇯🇵|新加坡|狮城|獅城|SG[0-9 _-]|Singapore|🇸🇬)';
-        var rate = '(0[.]2(0)?[ ]*(x|×|倍|倍率)|20[ ]*[%％])';
+        var reg =
+          '(香港|港区|HK[0-9 _-]|Hong.?Kong|🇭🇰|美国|美國|US[0-9 _-]|United.?States|🇺🇸|日本|JP[0-9 _-]|Japan|🇯🇵|新加坡|狮城|獅城|SG[0-9 _-]|Singapore|🇸🇬)';
+
+        var rate =
+          '(0[.]2(0)?[ ]*(x|×|倍|倍率)|20[ ]*[%％])';
 
         g.use = providerNames.slice();
+
         g.filter = '(?i)(' + reg + '.*' + rate +
           '|' + rate + '.*' + reg + ')';
+
         g['exclude-filter'] = infoExclude;
       }
     }
@@ -200,13 +276,21 @@ function main(config) {
 
     addEmbyGroup(
       'Yusen 影院',
-      ['DIRECT'].concat(available(['香港','日本','美国']))
+      ['DIRECT'].concat(
+        available(['香港','日本','美国'])
+      )
     );
 
     addEmbyGroup(
       '宸澄影院',
-      ['DIRECT'].concat(available(['香港','美国','日本']))
+      ['DIRECT'].concat(
+        available(['香港','美国','日本'])
+      )
     );
+
+    // ==================================================
+    // 应用策略组
+    // ==================================================
 
     group(
       'SNTP 机场服务',
@@ -218,7 +302,10 @@ function main(config) {
     group(
       '哔哩哔哩',
       'select',
-      ['DIRECT'].concat(available(['香港']), ['机场总控'])
+      ['DIRECT'].concat(
+        available(['香港']),
+        ['机场总控']
+      )
     );
 
     group(
@@ -232,7 +319,10 @@ function main(config) {
       'Telegram / 社交',
       'select',
       ['机场总控']
-        .concat(available(['美国','香港','日本']), ['DIRECT'])
+        .concat(
+          available(['美国','香港','日本']),
+          ['DIRECT']
+        )
     );
 
     group(
@@ -263,20 +353,30 @@ function main(config) {
         .concat(available(['香港','美国']))
     );
 
-    group('国内服务', 'select', ['DIRECT','机场总控']);
+    group(
+      '国内服务',
+      'select',
+      ['DIRECT','机场总控']
+    );
 
     group(
       '国际服务',
       'select',
       ['机场总控']
-        .concat(available(['香港','美国','日本','新加坡']), ['DIRECT'])
+        .concat(
+          available(['香港','美国','日本','新加坡']),
+          ['DIRECT']
+        )
     );
 
     group(
       '网络检测',
       'select',
       ['机场总控']
-        .concat(available(['美国','香港']), ['DIRECT'])
+        .concat(
+          available(['美国','香港']),
+          ['DIRECT']
+        )
     );
 
     group(
@@ -285,6 +385,10 @@ function main(config) {
       ['DIRECT','机场总控']
         .concat(available(['香港','美国']))
     );
+
+    // ==================================================
+    // 地区自动优选
+    // ==================================================
 
     active.forEach(function (r) {
       group(
@@ -296,20 +400,90 @@ function main(config) {
       );
     });
 
-    // 保留机场旧策略组，供原有规则和代理链引用。
+    // ==================================================
+    // 保留机场原始策略组
+    // ==================================================
+
     var legacy = rawGroups.filter(function (g) {
       return g &&
         typeof g.name === 'string' &&
         !generatedName[g.name];
+
     }).map(function (g) {
       var copy = Object.assign({}, g);
+
       copy.hidden = true;
+
       return copy;
+    });
+
+    // ==================================================
+    // V1.1 新增：Qure Color 彩色策略组图标
+    // 仅修改个人生成的策略组，不覆盖机场原始图标
+    // ==================================================
+
+    var iconBase =
+      'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/';
+
+    var icons = {
+      // 总控
+      '机场总控':'Proxy.png',
+
+      // 地区
+      '香港':'Hong_Kong.png',
+      '日本':'Japan.png',
+      '美国':'United_States.png',
+      '新加坡':'Singapore.png',
+      '台湾':'Taiwan.png',
+      '韩国':'Korea.png',
+      '其他地区':'Global.png',
+
+      // AI
+      'AI 服务':'Auto.png',
+
+      // Emby
+      'SNTP-Emby':'Emby.png',
+      '1111 影院':'Emby.png',
+      'Yusen 影院':'Emby.png',
+      '宸澄影院':'Emby.png',
+
+      // 机场
+      'SNTP 机场服务':'Direct.png',
+
+      // 流媒体
+      '哔哩哔哩':'DomesticMedia.png',
+      '国际流媒体':'ForeignMedia.png',
+
+      // 应用
+      'Telegram / 社交':'Telegram.png',
+      '开发者工具':'Global.png',
+      'Apple 服务':'Apple.png',
+      'Microsoft 服务':'Microsoft.png',
+      'Steam / 游戏':'Game.png',
+
+      // 网络
+      '网络检测':'Speedtest.png',
+      '国内服务':'DomesticMedia.png',
+      '国际服务':'Global.png',
+      '漏网之鱼':'Final.png'
+    };
+
+    generated.forEach(function (g) {
+      if (!g || typeof g.name !== 'string') return;
+
+      var file = g.name.indexOf('自动优选') !== -1
+        ? 'Auto.png'
+        : (icons[g.name] || 'Global.png');
+
+      g.icon = iconBase + file;
     });
 
     var finalGroups = generated.concat(legacy);
 
-    // 追加个人规则提供器，不替换机场原有规则提供器。
+    // ==================================================
+    // 规则提供器：保留机场原有规则
+    // ==================================================
+
     var ruleProviders = Object.assign(
       {},
       config['rule-providers'] || {}
@@ -319,13 +493,16 @@ function main(config) {
       var keys = Object.keys(ruleProviders);
 
       for (var k = 0; k < keys.length; k++) {
-        if (ruleProviders[keys[k]] &&
-            ruleProviders[keys[k]].url === url) {
+        if (
+          ruleProviders[keys[k]] &&
+          ruleProviders[keys[k]].url === url
+        ) {
           return keys[k];
         }
       }
 
       var name = key, suffix = 2;
+
       while (ruleProviders[name]) {
         name = key + '_' + (suffix++);
       }
@@ -381,8 +558,21 @@ function main(config) {
       'domain', 'mrs', 'mrs'
     );
 
+    // ==================================================
+    // 个人独立分流规则
+    // ==================================================
+
     var personalRules = [
-      
+
+      // V1.1 新增：轻启商店精准 IP 分流
+      'IP-CIDR,47.98.250.230/32,开发者工具,no-resolve',
+
+      // V1.1 新增：黄果四条独立域名
+      'DOMAIN-SUFFIX,huangguoai.com,国际流媒体',
+      'DOMAIN-SUFFIX,huangguoai.ai,国际流媒体',
+      'DOMAIN-SUFFIX,zuxszoix.cc,国际流媒体',
+      'DOMAIN-SUFFIX,ipycpknh.cc,国际流媒体',
+
       // 国内 AI 优先直连
       'DOMAIN-SUFFIX,deepseek.com,DIRECT',
       'DOMAIN-SUFFIX,deepseek.cn,DIRECT',
@@ -412,10 +602,10 @@ function main(config) {
       'DOMAIN,13.yusen.cyou,Yusen 影院',
       'DOMAIN,embya.yusen.cyou,Yusen 影院',
       'DOMAIN-KEYWORD,yusen,Yusen 影院',
-      
+
       // 宸澄 Emby
       'DOMAIN,embycc.wybcs.work,宸澄影院',
-      
+
       // 1111 Emby
       'DOMAIN-SUFFIX,emby.moe,1111 影院',
       'DOMAIN-SUFFIX,xxlb.net,1111 影院',
@@ -477,7 +667,10 @@ function main(config) {
       'RULE-SET,' + stream + ',国际流媒体'
     ];
 
-    // 将部分机场旧策略组引用映射到统一的新分组。
+    // ==================================================
+    // 原始机场策略组映射
+    // ==================================================
+
     var alias = {
       'openAI':'AI 服务',
       'ChatGPT / OpenAI':'AI 服务',
@@ -518,6 +711,10 @@ function main(config) {
       '🌏 GFWlist':'国际服务',
       '网络云盘':'国际服务'
     };
+
+    // ==================================================
+    // 规则解析与去重
+    // ==================================================
 
     function parseRule(s) {
       var pieces = s.split(',');
@@ -561,6 +758,7 @@ function main(config) {
     }
 
     var keys = {};
+
     personalRules.forEach(function (r) {
       keys[ruleKey(r)] = true;
     });
@@ -575,7 +773,7 @@ function main(config) {
       if (r.pieces[0] === 'MATCH') return;
 
       // 排除与个人指定 Emby 主线冲突的宽泛旧规则。
-      // 其他机场 Emby 服务器规则仍然保留。
+      // 其他机场 Emby 服务器规则继续保留。
       if (
         /^(DOMAIN|DOMAIN-SUFFIX),((cn2gias[.]uk)|(array2026[.](com|cc)))(,|$)/i.test(raw)
       ) {
@@ -599,8 +797,15 @@ function main(config) {
       }
     });
 
-    // 个人精确规则优先；机场其余规则继续生效。
-    // 最后统一 MATCH 到漏网之鱼。
+    // ==================================================
+    // 最终规则顺序
+    //
+    // 1. 局域网安全直连
+    // 2. 个人精确分流
+    // 3. 机场原始分流
+    // 4. 漏网之鱼
+    // ==================================================
+
     var finalRules = unique(
       head.concat(
         personalRules,
@@ -609,19 +814,25 @@ function main(config) {
       )
     );
 
-    // 完成生成后统一写入，不触碰 DNS/DoH/EasyTier。
+    // ==================================================
+    // 输出配置
+    // 不触碰 DNS / DoH / TUN / EasyTier / 节点
+    // ==================================================
+
     config['proxy-groups'] = finalGroups;
     config['rule-providers'] = ruleProviders;
     config.rules = finalRules;
 
     if (typeof console !== 'undefined') {
       console.log(
-        '[FIClash Personal V1.0] active=' +
+        '[FIClash Personal V1.1] active=' +
         active.length +
         ' groups=' +
         finalGroups.length +
         ' rules=' +
-        finalRules.length
+        finalRules.length +
+        ' icons=' +
+        generated.length
       );
     }
 
@@ -630,10 +841,11 @@ function main(config) {
   } catch (error) {
     if (typeof console !== 'undefined') {
       console.error(
-        '[FIClash Personal V1.0] ' +
+        '[FIClash Personal V1.1] ' +
         (error && error.message ? error.message : error)
       );
     }
+
     return config;
   }
 }
