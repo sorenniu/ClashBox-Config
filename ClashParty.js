@@ -891,10 +891,16 @@ function main(config) {
       // Telegram / 社交
       // ======================================
 
-      "RULE-SET," + pTG + ",Telegram / 社交",
+     // WhatsApp 独立分流
+"DOMAIN-SUFFIX,whatsapp.com,Telegram / 社交",
+"DOMAIN-SUFFIX,whatsapp.net,Telegram / 社交",
+"DOMAIN-SUFFIX,wa.me,Telegram / 社交",
 
-      "RULE-SET," + pTGIP +
-        ",Telegram / 社交,no-resolve",
+// Telegram
+"RULE-SET," + pTG + ",Telegram / 社交",
+
+"RULE-SET," + pTGIP +
+  ",Telegram / 社交,no-resolve",
 
       // ======================================
       // 开发者工具
