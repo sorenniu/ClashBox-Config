@@ -1,0 +1,28 @@
+name: Update Loon rule sets
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *"
+permissions:
+  contents: write
+concurrency:
+  group: loon-rule-update
+  cancel-in-progress: false
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch, validate, merge, and deduplicate Loon rules
+        run: python3 Loon/tools/build_rules.py
+      - name: Commit only changed generated rules
+        run: |
+          git add Loon/Generated
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(loon): refresh generated rules"
+          git push
