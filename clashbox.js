@@ -404,9 +404,13 @@ function main(config, profileName) {
 
     "RULE-SET," + ai + ",AI 服务",
     "RULE-SET," + bili + ",哔哩哔哩",
-    "RULE-SET," + tg + ",Telegram / 社交",
-    "RULE-SET," + tgIP +
-      ",Telegram / 社交,no-resolve",
+    // Telegram / WhatsApp / 社交
+"DOMAIN-SUFFIX,whatsapp.com,Telegram / 社交",
+"DOMAIN-SUFFIX,whatsapp.net,Telegram / 社交",
+"DOMAIN-SUFFIX,wa.me,Telegram / 社交",
+"RULE-SET," + tg + ",Telegram / 社交",
+"RULE-SET," + tgIP +
+  ",Telegram / 社交,no-resolve",
 
     "DOMAIN-SUFFIX,github.com,开发者工具",
     "DOMAIN-SUFFIX,githubusercontent.com,开发者工具",
