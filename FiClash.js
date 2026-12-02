@@ -627,9 +627,12 @@ function main(config) {
       // Bilibili
       'RULE-SET,' + bili + ',哔哩哔哩',
 
-      // Telegram
-      'RULE-SET,' + tg + ',Telegram / 社交',
-      'RULE-SET,' + tgip + ',Telegram / 社交,no-resolve',
+      // Telegram / WhatsApp / 社交
+'DOMAIN-SUFFIX,whatsapp.com,Telegram / 社交',
+'DOMAIN-SUFFIX,whatsapp.net,Telegram / 社交',
+'DOMAIN-SUFFIX,wa.me,Telegram / 社交',
+'RULE-SET,' + tg + ',Telegram / 社交',
+'RULE-SET,' + tgip + ',Telegram / 社交,no-resolve',
 
       // 开发者工具
       'DOMAIN-SUFFIX,github.com,开发者工具',
