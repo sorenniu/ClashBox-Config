@@ -722,10 +722,10 @@ function main(config, profileName) {
       return config;
     }
 
-    var targetGroup = "香港";
+    var targetGroup = "开发者工具";
 
-    var targetRule =
-      "IP-CIDR,47.98.250.230/32,香港,no-resolve";
+var targetRule =
+  "IP-CIDR,47.98.250.230/32,开发者工具,no-resolve";
 
     // Verify that the Hong Kong group exists.
     var groupExists = config["proxy-groups"].some(
