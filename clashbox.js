@@ -251,6 +251,11 @@ function main(config, profileName) {
     choose(hk.concat(us, jp, sg,
       ["机场总控", "DIRECT"])));
 
+  // Default to the airport's overseas selection; DIRECT remains manual.
+  group("webox", "select",
+    choose(["机场总控"].concat(
+      hk, us, jp, sg, others, ["DIRECT"])));
+
   group("Telegram / 社交", "select",
     choose(["机场总控"].concat(
       us, hk, jp, ["DIRECT"])));
@@ -448,6 +453,26 @@ function main(config, profileName) {
     "DOMAIN-SUFFIX,taobao.com,DIRECT",
     "DOMAIN-SUFFIX,jd.com,DIRECT",
 
+    // User-confirmed direct media and MacCMS endpoints.
+    "DOMAIN,heitaodj.com,DIRECT",
+    "DOMAIN,www.dbku.tv,DIRECT",
+    "DOMAIN,www.4kvm.net,DIRECT",
+    "DOMAIN,api.zuidapi.com,DIRECT",
+    "DOMAIN,ok.zuidapic.com,DIRECT",
+    "DOMAIN,api.apibdzy.com,DIRECT",
+    "DOMAIN,www.360zy.com,DIRECT",
+
+    // Exact domains that require an overseas route by default.
+    "DOMAIN,www.tvfans.top,webox",
+    "DOMAIN,www.olehdtv.com,webox",
+    "DOMAIN,hstream.moe,webox",
+    "DOMAIN,www.cilixiong.cc,webox",
+    "DOMAIN,vod.djqiepian.app,webox",
+    "DOMAIN,static.olelive.com,webox",
+    // These two returned 403 from US and Hong Kong in testing; routing may not resolve it.
+    "DOMAIN,anime.girigirilove.icu,webox",
+    "DOMAIN,v15.zuidazym3u8.com,webox",
+
     // Huangguo streaming: fixed and mirror domains.
     // Replaces the former DOMAIN-KEYWORD rule.
     "DOMAIN-SUFFIX,huangguoai.com,国际流媒体",
@@ -620,6 +645,7 @@ function main(config, profileName) {
     // Streaming
     "哔哩哔哩": "DomesticMedia.png",
     "国际流媒体": "ForeignMedia.png",
+    "webox": "ForeignMedia.png",
 
     // Applications
     "Telegram / 社交": "Telegram.png",
@@ -687,7 +713,7 @@ function main(config, profileName) {
 })();
 
 /*
- * HarmonyOS IP Routing V1.0
+ * HarmonyOS IP Routing V1.1
  *
  * Applies to:
  * - ClashBox
@@ -697,7 +723,7 @@ function main(config, profileName) {
  * 47.98.250.230/32
  *
  * Routing:
- * Hong Kong policy group (香港)
+ * Developer tools policy group (开发者工具)
  *
  * Preserves all existing:
  * DNS / DoH / TUN / Emby / Icons / Rules
@@ -727,7 +753,7 @@ function main(config, profileName) {
 var targetRule =
   "IP-CIDR,47.98.250.230/32,开发者工具,no-resolve";
 
-    // Verify that the Hong Kong group exists.
+    // Verify that the developer tools group exists.
     var groupExists = config["proxy-groups"].some(
       function (group) {
         return group &&
@@ -738,7 +764,7 @@ var targetRule =
     if (!groupExists) {
       if (typeof console !== "undefined") {
         console.warn(
-          "[IP Routing] Hong Kong group not found. " +
+          "[IP Routing] Developer tools group not found. " +
           "Original routing preserved."
         );
       }
@@ -765,7 +791,7 @@ var targetRule =
 
     if (typeof console !== "undefined") {
       console.log(
-        "[IP Routing] 47.98.250.230 -> 香港"
+        "[IP Routing] 47.98.250.230 -> 开发者工具"
       );
     }
 
