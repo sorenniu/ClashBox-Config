@@ -89,6 +89,16 @@ function main(config, profileName) {
     return providerOnly || pool[r].length;
   });
 
+  // Exclude 0.2x only from regional auto-test candidates.
+  var autoLowRatePattern = "(^|[^0-9.])(0[.]2(0)?\\s*(x|×|倍|倍率)|20\\s*[%％])";
+  var autoLowRate = new RegExp(autoLowRatePattern, "i");
+  var autoPool = {};
+  active.forEach(function (r) {
+    autoPool[r] = pool[r].filter(function (name) {
+      return !autoLowRate.test(name);
+    });
+  });
+
   var visible = {};
 
   active.forEach(function (r) {
@@ -185,7 +195,8 @@ function main(config, profileName) {
     var g = group(
       r,
       "select",
-      [r + " · 自动优选"].concat(pool[r])
+      (providerOnly || autoPool[r].length ? [r + " · 自动优选"] : [])
+        .concat(pool[r])
     );
     applyProvider(g, r, false);
   });
@@ -292,13 +303,18 @@ function main(config, profileName) {
       .concat(hk, us)));
 
   active.forEach(function (r) {
+    if (!providerOnly && !autoPool[r].length) return;
     var g = group(
       r + " · 自动优选",
       "url-test",
-      pool[r],
+      autoPool[r],
       true
     );
     applyProvider(g, r, false);
+    if (providerOnly) {
+      g["exclude-filter"] += "|" + autoLowRatePattern;
+      g["empty-fallback"] = "REJECT";
+    }
   });
 
   // ==================================================
