@@ -132,9 +132,9 @@ function main(config, profileName) {
 
     if (type === "url-test") {
       g.url = "http://www.gstatic.com/generate_204";
-      g.interval = 1200;
+      g.interval = 600;
       g.timeout = 5000;
-      g.tolerance = 100;
+      g.tolerance = 50;
       g.lazy = true;
     }
 
