@@ -315,6 +315,11 @@ function main(config) {
         .concat(['机场总控','DIRECT'])
     );
 
+    var tiktokRegions = available(['日本','美国','新加坡']);
+    if (tiktokRegions.length) {
+      group('TikTok', 'select', tiktokRegions);
+    }
+
     group(
       'Telegram / 社交',
       'select',
@@ -453,6 +458,7 @@ function main(config) {
       // 流媒体
       '哔哩哔哩':'DomesticMedia.png',
       '国际流媒体':'ForeignMedia.png',
+      'TikTok':'TikTok.png',
 
       // 应用
       'Telegram / 社交':'Telegram.png',
@@ -543,6 +549,12 @@ function main(config) {
     var dev = provider(
       'PERSONAL_Dev',
       base + 'domain/Dev.mrs',
+      'domain', 'mrs', 'mrs'
+    );
+
+    var tiktok = provider(
+      'PERSONAL_TikTok',
+      'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs',
       'domain', 'mrs', 'mrs'
     );
 
@@ -674,6 +686,8 @@ function main(config) {
     // ==================================================
     // 原始机场策略组映射
     // ==================================================
+
+    if (tiktokRegions.length) personalRules.unshift('RULE-SET,' + tiktok + ',TikTok');
 
     var alias = {
       'openAI':'AI 服务',

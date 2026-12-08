@@ -262,6 +262,11 @@ function main(config, profileName) {
     choose(hk.concat(us, jp, sg,
       ["机场总控", "DIRECT"])));
 
+  var tiktokRegions = jp.concat(us, sg);
+  if (tiktokRegions.length) {
+    group("TikTok", "select", tiktokRegions);
+  }
+
   // Default to the airport's overseas selection; DIRECT remains manual.
   group("webox", "select",
     choose(["机场总控"].concat(
@@ -366,6 +371,14 @@ function main(config, profileName) {
   var streaming = provider("USR_Streaming",
     root + "domain/Streaming.mrs",
     "domain", "mrs");
+
+  var tiktokUrl =
+    "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs";
+  var tiktokName = "USR_TikTok", tiktokSuffix = 2;
+  while (defs[tiktokName] && defs[tiktokName].url !== tiktokUrl) {
+    tiktokName = "USR_TikTok_" + tiktokSuffix++;
+  }
+  var tiktok = provider(tiktokName, tiktokUrl, "domain", "mrs");
 
   var bili = provider(
     "USR_Bilibili",
@@ -499,6 +512,8 @@ function main(config, profileName) {
 
     "RULE-SET," + streaming + ",国际流媒体"
   ];
+
+  if (tiktokRegions.length) personal.unshift("RULE-SET," + tiktok + ",TikTok");
 
   // Preserve original airport rules.
   var aliases = {
@@ -662,6 +677,7 @@ function main(config, profileName) {
     // Streaming
     "哔哩哔哩": "DomesticMedia.png",
     "国际流媒体": "ForeignMedia.png",
+    "TikTok": "TikTok.png",
     "webox": "ForeignMedia.png",
 
     // Applications
