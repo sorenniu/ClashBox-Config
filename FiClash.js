@@ -635,6 +635,7 @@ function main(config) {
 'RULE-SET,' + tgip + ',Telegram / 社交,no-resolve',
 
       // 开发者工具
+      'DOMAIN-SUFFIX,quietstart.store,开发者工具',
       'DOMAIN-SUFFIX,github.com,开发者工具',
       'DOMAIN-SUFFIX,githubusercontent.com,开发者工具',
       'DOMAIN-SUFFIX,githubassets.com,开发者工具',
