@@ -484,6 +484,7 @@ function main(config, profileName) {
     "DOMAIN-SUFFIX,jd.com,DIRECT",
 
     // User-confirmed direct media and MacCMS endpoints.
+    "DOMAIN,www.mgnacg.com,DIRECT",
     "DOMAIN,heitaodj.com,DIRECT",
     "DOMAIN,www.dbku.tv,DIRECT",
     "DOMAIN,www.4kvm.net,DIRECT",
@@ -505,8 +506,8 @@ function main(config, profileName) {
 
     // Huangguo streaming: fixed and mirror domains.
     // Replaces the former DOMAIN-KEYWORD rule.
-    "DOMAIN-SUFFIX,huangguoai.com,国际流媒体",
-    "DOMAIN-SUFFIX,huangguoai.ai,国际流媒体",
+    "DOMAIN-SUFFIX,huangguoai.com,webox",
+    "DOMAIN-SUFFIX,huangguoai.ai,webox",
     "DOMAIN-SUFFIX,zuxszoix.cc,国际流媒体",
     "DOMAIN-SUFFIX,ipycpknh.cc,国际流媒体",
 
