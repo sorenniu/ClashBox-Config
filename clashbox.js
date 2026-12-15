@@ -387,6 +387,34 @@ function main(config, profileName) {
     "yaml"
   );
 
+  // Domestic app and mainland rule sets, refreshed daily.
+  var domesticRoot = "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/";
+  var metaRoot = "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/";
+  function domesticProvider(name, url, behavior, format) {
+    var key = name, suffix = 2;
+    while (defs[key] && (defs[key].url !== url ||
+        defs[key].behavior !== behavior || defs[key].format !== format)) {
+      key = name + "_" + suffix++;
+    }
+    // Reuse a matching provider only when its format and behavior agree.
+    var compatible = Object.keys(defs).filter(function (k) {
+      return defs[k] && defs[k].url === url &&
+        defs[k].behavior === behavior && defs[k].format === format;
+    });
+    if (compatible.length) return compatible[0];
+    defs[key] = {type:"http", behavior:behavior, format:format,
+      url:url, path:"./rule_provider/" + key + "." + format, interval:86400};
+    return key;
+  }
+  var domesticApps = ["DingTalk", "DouYin", "WeChat"].map(function (name) {
+    return domesticProvider("USR_CN_" + name,
+      domesticRoot + name + "/" + name + ".yaml", "classical", "yaml");
+  });
+  var cnDomain = domesticProvider("USR_CN_Domain",
+    metaRoot + "geosite/cn.mrs", "domain", "mrs");
+  var cnIP = domesticProvider("USR_CN_IP",
+    metaRoot + "geoip/cn.mrs", "ipcidr", "mrs");
+
   // ==================================================
   // 4. ROUTING RULES
   // ==================================================
@@ -477,11 +505,11 @@ function main(config, profileName) {
     "DOMAIN-SUFFIX,iplocation.net,网络检测",
     "DOMAIN-SUFFIX,ip138.com,网络检测",
 
-    "DOMAIN-SUFFIX,weixin.qq.com,DIRECT",
-    "DOMAIN-SUFFIX,wechat.com,DIRECT",
-    "DOMAIN-SUFFIX,alipay.com,DIRECT",
-    "DOMAIN-SUFFIX,taobao.com,DIRECT",
-    "DOMAIN-SUFFIX,jd.com,DIRECT",
+    "DOMAIN-SUFFIX,weixin.qq.com,国内服务",
+    "DOMAIN-SUFFIX,wechat.com,国内服务",
+    "DOMAIN-SUFFIX,alipay.com,国内服务",
+    "DOMAIN-SUFFIX,taobao.com,国内服务",
+    "DOMAIN-SUFFIX,jd.com,国内服务",
 
     // User-confirmed direct media and MacCMS endpoints.
     "DOMAIN,www.mgnacg.com,DIRECT",
@@ -610,9 +638,33 @@ function main(config, profileName) {
   cfg["proxy-groups"] = groups;
   cfg["rule-providers"] = defs;
 
+  // Keep original personal priorities. Preserve explicit airport reject rules
+  // before the added domestic catchment; leave other airport rules ordered.
+  var domesticBlocks = [], airportRemaining = [];
+  filtered.forEach(function (r) {
+    var parts = r.split(",");
+    var target = parts[parts.length - 1];
+    if (target === "no-resolve" || target === "src") target = parts[parts.length - 2];
+    if (/^(REJECT|REJECT-DROP)$/i.test(target)) domesticBlocks.push(r);
+    else airportRemaining.push(r);
+  });
+  var domesticRules = domesticApps.map(function (name) {
+    return "RULE-SET," + name + ",国内服务";
+  }).concat(["RULE-SET," + cnDomain + ",国内服务"]);
+  // Remove duplicate references to our new rules from the airport tail.
+  var newDomesticKeys = {};
+  domesticApps.concat([cnDomain, cnIP]).forEach(function (name) {
+    newDomesticKeys[name] = true;
+  });
+  airportRemaining = airportRemaining.filter(function (r) {
+    var parts = r.split(",");
+    return !(parts[0] === "RULE-SET" && newDomesticKeys[parts[1]]);
+  });
   cfg.rules = personal.concat(
-    filtered,
-    ["MATCH,漏网之鱼"]
+    domesticBlocks,
+    domesticRules,
+    airportRemaining,
+    ["RULE-SET," + cnIP + ",国内服务,no-resolve", "MATCH,漏网之鱼"]
   );
 
   console.log(
