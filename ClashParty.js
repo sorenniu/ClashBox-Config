@@ -131,6 +131,17 @@ function main(config) {
       return config;
     }
 
+    // Exclude 0.2x only from regional auto-test candidates.
+    var autoLowRatePattern =
+      "(^|[^0-9.．])(0[.．]2(0)?\\s*(x|×|倍|倍率)|20\\s*[%％])";
+    var autoLowRate = new RegExp(autoLowRatePattern, "i");
+    var autoPools = {};
+    active.forEach(function (r) {
+      autoPools[r] = pools[r].filter(function (name) {
+        return !autoLowRate.test(name);
+      });
+    });
+
     function unique(xs) {
       var out = [];
       var seen = {};
@@ -248,8 +259,9 @@ function main(config) {
 
       if (type === "url-test") {
         g.url = "https://www.gstatic.com/generate_204";
-        g.interval = 1200;
-        g.tolerance = 100;
+        g.interval = 600;
+        g.timeout = 5000;
+        g.tolerance = 50;
         g.lazy = true;
       }
 
@@ -354,7 +366,8 @@ function main(config) {
       addGroup(
         r,
         "select",
-        [r + " · 自动优选"].concat(pools[r]),
+        (providerOnly || autoPools[r].length
+          ? [r + " · 自动优选"] : []).concat(pools[r]),
         false,
         providerOnly ? r : null
       );
@@ -559,13 +572,20 @@ function main(config) {
     // ==================================================
 
     active.forEach(function (r) {
-      addGroup(
+      if (!providerOnly && !autoPools[r].length) return;
+
+      var g = addGroup(
         r + " · 自动优选",
         "url-test",
-        pools[r],
+        autoPools[r],
         true,
         providerOnly ? r : null
       );
+
+      if (providerOnly) {
+        g["exclude-filter"] += "|" + autoLowRatePattern;
+        g["empty-fallback"] = "REJECT";
+      }
     });
 
     // 保留机场原有策略组，避免旧规则引用失效。
