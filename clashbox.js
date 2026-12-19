@@ -440,11 +440,7 @@ function main(config, profileName) {
     "DOMAIN,s2.array2026.cc,DIRECT",
     "DOMAIN,s3.array2026.com,DIRECT",
 
-    "DOMAIN,emby.yusen.cc.cd,Yusen 影院",
-    "DOMAIN,aaa.yusen6.ccwu.cc,Yusen 影院",
-    "DOMAIN,13.yusen.cyou,Yusen 影院",
-    "DOMAIN,embya.yusen.cyou,Yusen 影院",
-    "DOMAIN-KEYWORD,yusen,Yusen 影院",
+    "DOMAIN-SUFFIX,yuchu.tv,Yusen 影院",
 
     "DOMAIN,embycc.wybcs.work,宸澄影院",
 

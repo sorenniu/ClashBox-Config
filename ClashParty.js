@@ -880,11 +880,7 @@ function main(config) {
       // Yusen Emby
       // ======================================
 
-      "DOMAIN,emby.yusen.cc.cd,Yusen 影院",
-      "DOMAIN,aaa.yusen6.ccwu.cc,Yusen 影院",
-      "DOMAIN,13.yusen.cyou,Yusen 影院",
-      "DOMAIN,embya.yusen.cyou,Yusen 影院",
-      "DOMAIN-KEYWORD,yusen,Yusen 影院",
+      "DOMAIN-SUFFIX,yuchu.tv,Yusen 影院",
 
       // ======================================
       // 宸澄 Emby
